@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Local AI Chatbot</title>
+    <style>
+        body {
+            background: #171717;
+            color: white;
+            font-family: Arial;
+            text-align: center;
+            padding: 30px;
+        }
+        h1 { color: #10b981; }
+        #chat {
+            max-width: 700px;
+            margin: 25px auto;
+            text-align: left;
+        }
+        input {
+            width: 65%;
+            padding: 12px;
+        }
+        button {
+            padding: 12px;
+            background: #10b981;
+            border: none;
+            cursor: pointer;
+        }
+        .message {
+            background: #303030;
+            padding: 15px;
+            margin: 10px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>My Local AI Chatbot 🤖</h1>
+
+<div id="chat"></div>
+
+<input id="question" placeholder="Ask anything...">
+<button onclick="askAI()">Send</button>
+
+<script>
+async function askAI() {
+    const input = document.getElementById("question");
+    const question = input.value.trim();
+
+    if (!question) return;
+
+    const chat = document.getElementById("chat");
+
+    chat.innerHTML +=
+        `<div class="message"><b>You:</b> ${question}</div>`;
+
+    input.value = "";
+
+    try {
+        const response = await fetch(
+            "http://127.0.0.1:8000/ask?question=" +
+            encodeURIComponent(question)
+        );
+
+        const data = await response.json();
+
+        chat.innerHTML +=
+            `<div class="message"><b>AI:</b> ${data.answer}</div>`;
+
+    } catch (error) {
+        chat.innerHTML +=
+            `<div class="message">Error connecting to AI.</div>`;
+    }
+}
+async function loadHistory() {
+    const response = await fetch("http://127.0.0.1:8000/history");
+    const data = await response.json();
+
+    data.chats.reverse().forEach(item => {
+        chat.innerHTML += `<div class="message"><b>You:</b> ${item.question}</div>`;
+        chat.innerHTML += `<div class="message"><b>AI:</b> ${item.answer}</div>`;
+    });
+}
+
+loadHistory();</script>
+
+</body>
+</html>
+
