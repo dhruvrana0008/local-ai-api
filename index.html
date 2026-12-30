@@ -86,6 +86,79 @@ async function loadHistory() {
 
 loadHistory();</script>
 
-</body>
+
+<style>
+#sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 220px;
+    height: 100vh;
+    background: #202020;
+    padding: 15px;
+    overflow-y: auto;
+    text-align: left;
+}
+#sidebar button {
+    width: 100%;
+    margin-bottom: 12px;
+}
+#sidebar h3 {
+    color: #10b981;
+}
+.history-item {
+    background: #303030;
+    padding: 10px;
+    margin: 8px 0;
+    cursor: pointer;
+    border-radius: 6px;
+    overflow-wrap: anywhere;
+}
+</style>
+
+<div id="sidebar">
+    <h3>My Chat History</h3>
+    <button onclick="newChat()">+ New Chat</button>
+    <div id="historyList"></div>
+</div>
+
+<script>
+async function showSidebarHistory() {
+    const response = await fetch("/history");
+    const data = await response.json();
+    const list = document.getElementById("historyList");
+
+    list.innerHTML = "";
+
+    data.chats.slice().reverse().forEach(item => {
+        const div = document.createElement("div");
+        div.className = "history-item";
+        div.textContent = item.question;
+
+        div.onclick = () => {
+            const chat = document.getElementById("chat");
+            chat.innerHTML = "";
+            chat.textContent = "";
+
+            const you = document.createElement("div");
+            you.textContent = "You: " + item.question;
+
+            const ai = document.createElement("div");
+            ai.textContent = "AI: " + item.answer;
+
+            chat.append(you, ai);
+        };
+
+        list.appendChild(div);
+    });
+}
+
+function newChat() {
+    document.getElementById("chat").innerHTML = "";
+    document.getElementById("question").value = "";
+}
+
+showSidebarHistory();
+</script></body>
 </html>
 
