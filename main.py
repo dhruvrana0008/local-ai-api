@@ -2,8 +2,7 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse
 import requests
 from pathlib import Path
-from database import init_db, save_chat, get_chats
-
+from database import init_db, save_chat, get_chats, delete_chat
 app = FastAPI(title="My Local AI Chatbot")
 
 init_db()
@@ -34,3 +33,7 @@ def ask_ai(question: str):
 @app.get("/history")
 def history():
     return {"chats": [dict(chat) for chat in get_chats()]}
+@app.delete("/history/{chat_id}")
+def remove_chat(chat_id: int):
+    delete_chat(chat_id)
+    return {"message": "Chat deleted successfully"}

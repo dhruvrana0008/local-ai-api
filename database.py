@@ -31,3 +31,9 @@ def get_chats():
         return conn.execute(
             "SELECT * FROM chats ORDER BY id DESC"
         ).fetchall()
+def delete_chat(chat_id):
+    with get_connection() as conn:
+        conn.execute(
+            "DELETE FROM chats WHERE id = ?",
+            (chat_id,)
+        )
